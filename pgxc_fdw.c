@@ -22,11 +22,17 @@ void	_PG_fini(void);
 static void	set_guc(void);
 static void register_workers(void);
 
+/* My backend information */
+PGXC_PGPROC *MyPgxcPgproc;
+
 /* Client ahtnentication hook */
 /* Prev value */
 static ClientAuthentication_hook_type prev_ClientAuthentication_hook = NULL;
+
 /* My hook */
 static void pgxc_client_auth_hook(Port *port, int status);
+
+/* Hook itself */
 
 void
 _PG_init(void)
@@ -41,7 +47,7 @@ _PG_init(void)
 
 	/* Client authentication hook -- This is called when the backend starts and authentication completed. */
 	prev_ClientAuthentication_hook = ClientAuthentication_hook;
-    ClientAuthentication_hook = pgxc_cliwenr_auth_hook;
+    ClientAuthentication_hook = pgxc_client_auth_hook;
 
 	/* Register shared memory allocation routine. */
 }
@@ -52,12 +58,23 @@ static void pgxc_client_auth_hook(Port *port, int status)
 	if (prev_ClientAuthentication_hook)
         prev_ClientAuthentication_hook(port, status);
 
+	/* initialize PGXC_PGPROC for this backend */
+	/* TODO */
+
 	/* PGXC backend initialize */
 	/*
 	 * If Application name is not pgxc_fdw.pgxc_app_name, then do nothing.  The backend is
 	 * pure user application backend or other worker.
 	 */
 	/* TODO */
+	/* First of all, set my session attribute to UNDEF */
+	/* TODO */
+	/* Then, take a look at MyProc */
+	if ((MyProc != NULL && MyProc->application_name) &&
+		(strcmp(MyProc->applicaiton_name, pgxc_app_name) == 0))
+	{
+		/* Set backend property to PGXC_FDW_CHILD */
+	}
 
 	/* This is from the template. */
     if (status == STATUS_OK)
