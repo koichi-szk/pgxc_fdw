@@ -10,7 +10,7 @@ OBJS = \
 	shippable.o
 PGFILEDESC = "postgres_fdw - foreign data wrapper for PostgreSQL"
 
-PG_CPPFLAGS = -I$(libpq_srcdir)
+PG_CPPFLAGS = -I$(libpq_srcdir) -I.
 SHLIB_LINK_INTERNAL = $(libpq)
 
 EXTENSION = postgres_fdw
@@ -21,14 +21,14 @@ ISOLATION = eval_plan_qual
 ISOLATION_OPTS = --load-extension=postgres_fdw
 TAP_TESTS = 1
 
-ifdef USE_PGXS
+# ifndef USE_PGXS
+# SHLIB_PREREQS = submake-libpq
+# subdir = contrib/postgres_fdw
+# top_builddir = ../..
+# include $(top_builddir)/src/Makefile.global
+# include $(top_srcdir)/contrib/contrib-global.mk
+# else
 PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
 include $(PGXS)
-else
-SHLIB_PREREQS = submake-libpq
-subdir = contrib/postgres_fdw
-top_builddir = ../..
-include $(top_builddir)/src/Makefile.global
-include $(top_srcdir)/contrib/contrib-global.mk
-endif
+# endif
